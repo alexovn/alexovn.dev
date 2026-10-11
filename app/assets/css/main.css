@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme {
+  --ui-radius: 0.5rem;
+}
+
+@layer base {
+  html,
+  body {
+    @apply min-h-full;
+  }
+}

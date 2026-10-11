@@ -1,5 +1,31 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  compatibilityDate: '2025-07-15',
+  modules: [
+    '@nuxt/ui',
+    '@nuxt/eslint'
+  ],
+  
+  css: ['~/assets/css/main.css'],
+
+  components: [
+    {
+      path: '~/components',
+      pathPrefix: false,
+    },
+  ],
+
+  typescript: {
+    typeCheck: true,
+    strict: true,
+    shim: false,
+  },
+
+  eslint: {
+    config: {
+      standalone: false,
+    },
+  },
+
+  compatibilityDate: '2026-10-11',
   devtools: { enabled: true }
 })
