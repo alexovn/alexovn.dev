@@ -8,6 +8,7 @@ export default withNuxt(
       "*/**",
       "!app",
       "!app/**",
+      "app/models/*/**",
     ],
     stylistic: {
       linebreak: 'unix'
