@@ -1,68 +1,100 @@
 <script setup lang="ts">
-import type { MeshStandardMaterial } from 'three'
-import { Bounds } from '@tresjs/cientos'
-import { DoubleSide } from 'three'
-import Cactus from './models/Cactus.gen.vue'
+import type { Mesh, MeshStandardMaterial } from 'three'
+import { Bounds, useGLTF } from '@tresjs/cientos'
+import { DoubleSide, Group } from 'three'
 
-const modelGroup = shallowRef()
-const needleMaterial = shallowRef<MeshStandardMaterial>()
-const needleSlotName = 'Igolki_Material_#2143937762_0'
-const shadowMeshSlots = ['Cactus_Material_#2143937762_0', 'Igolki_Material_#2143937762_0'] as const
+const emit = defineEmits<{ ready: [ready: boolean] }>()
 
-onUnmounted(() => needleMaterial.value?.dispose())
+useModelEnvironment()
 
-const { onBeforeRender } = useLoop()
+const { state } = useGLTF('/models/cactus.glb')
+const bounds = shallowRef<InstanceType<typeof Bounds>>()
+const model = shallowRef<Group>()
 
-onBeforeRender(({ delta }) => {
-  if (modelGroup.value) {
-    modelGroup.value.rotation.y += delta * 0.4
+const { onBeforeRender, onRender } = useLoop()
+let revealAfterRender = false
+
+onRender(() => {
+  if (revealAfterRender) {
+    revealAfterRender = false
+    emit('ready', true)
   }
 })
 
-function onModelReady({ materials }: { materials: { Material_2143937762: MeshStandardMaterial } }) {
-  const material = materials.Material_2143937762
+onBeforeRender(({ delta }) => {
+  if (model.value) {
+    model.value.rotation.y += delta * 0.12
+  }
+})
+
+watch(state, (gltf, _, onCleanup) => {
+  emit('ready', false)
+  revealAfterRender = false
+  model.value = undefined
+  if (!gltf) {
+    return
+  }
+
+  const sourceScene = gltf.scene
+  sourceScene.updateMatrixWorld(true)
+  function cloneMesh(name: string) {
+    const source = sourceScene.getObjectByName(name) as Mesh
+    const mesh = source.clone()
+    mesh.applyMatrix4(source.parent!.matrixWorld)
+    mesh.castShadow = true
+    mesh.receiveShadow = true
+    return mesh
+  }
+
+  const scene = new Group()
+  const body = cloneMesh('Cactus_Material_#2143937762_0')
+  const needles = cloneMesh('Igolki_Material_#2143937762_0')
+  scene.add(body, needles)
+
+  const material = (body.material as MeshStandardMaterial).clone()
   material.side = DoubleSide
   material.transparent = false
   material.alphaTest = 0.5
   material.alphaToCoverage = true
   material.depthWrite = true
-  material.normalScale.set(0.35, 0.35)
-  material.aoMapIntensity = 0.6
-  material.needsUpdate = true
+  material.roughness = 0.75
 
-  needleMaterial.value?.dispose()
-  const needles = material.clone()
-  needles.transparent = true
-  needles.opacity = 0.8
-  needles.alphaTest = 0.05
-  needles.alphaToCoverage = false
-  needles.depthWrite = false
-  needles.normalScale.set(0.15, 0.15)
-  needleMaterial.value = needles
-}
+  const needleMaterial = material.clone()
+  needleMaterial.transparent = true
+  needleMaterial.alphaTest = 0.05
+  needleMaterial.alphaToCoverage = false
+  needleMaterial.depthWrite = false
+  needleMaterial.normalScale.set(0.25, 0.25)
+  needleMaterial.roughness = 0.9
+
+  body.material = material
+  needles.material = needleMaterial
+
+  onCleanup(() => {
+    material.dispose()
+    needleMaterial.dispose()
+  })
+
+  model.value = scene
+  nextTick(() => {
+    const framing = bounds.value?.instance
+    framing?.lookAt(scene)
+    // Finish initial framing before revealing the scene.
+    framing?.animate(1)
+  })
+}, { immediate: true })
 </script>
 
 <template>
   <Bounds
+    ref="bounds"
     clip
-    use-mounted
-    :offset="0.2"
+    @end="revealAfterRender = true"
   >
-    <TresGroup ref="modelGroup">
-      <Cactus @ready="onModelReady">
-        <template
-          v-for="slotName in shadowMeshSlots"
-          :key="slotName"
-          #[slotName]="{ node, material }"
-        >
-          <TresMesh
-            :geometry="node.geometry"
-            :material="slotName === needleSlotName ? (needleMaterial ?? material) : material"
-            cast-shadow
-            receive-shadow
-          />
-        </template>
-      </Cactus>
-    </TresGroup>
+    <primitive
+      v-if="model"
+      :object="model"
+      :dispose="null"
+    />
   </Bounds>
 </template>
