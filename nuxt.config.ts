@@ -1,7 +1,8 @@
+import tailwindcss from "@tailwindcss/vite";
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: [
-    '@nuxt/ui',
     '@nuxt/eslint',
     '@tresjs/nuxt'
   ],
@@ -25,6 +26,12 @@ export default defineNuxtConfig({
     config: {
       standalone: false,
     },
+  },
+
+  vite: {
+    plugins: [
+      tailwindcss()
+    ]
   },
 
   compatibilityDate: '2026-10-11',

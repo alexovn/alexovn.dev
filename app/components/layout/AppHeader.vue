@@ -18,7 +18,5 @@
         Projects
       </NuxtLink>
     </nav>
-
-    <UColorModeSwitch />
   </header>
 </template>
