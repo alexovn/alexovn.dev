@@ -2,7 +2,8 @@
 export default defineNuxtConfig({
   modules: [
     '@nuxt/ui',
-    '@nuxt/eslint'
+    '@nuxt/eslint',
+    '@tresjs/nuxt'
   ],
   
   css: ['~/assets/css/main.css'],
