@@ -1,7 +1,52 @@
 <script setup lang="ts">
+import { OrbitControls } from '@tresjs/cientos'
 import { DirectionalLight, SpotLight } from 'three'
 
+const { autoRotate = true, keyboardControls = false } = defineProps<{
+  autoRotate?: boolean
+  keyboardControls?: boolean
+}>()
+const emit = defineEmits<{ ready: [], error: [] }>()
+
 const isSceneReady = ref(false)
+const controls = useTemplateRef<InstanceType<typeof OrbitControls>>('controls')
+
+function onModelReady(ready: boolean) {
+  isSceneReady.value = ready
+  if (ready) {
+    emit('ready')
+  }
+}
+
+function rotateWithKeyboard(event: KeyboardEvent) {
+  const orbit = controls.value?.instance
+  if (!keyboardControls || !orbit) {
+    return
+  }
+
+  const step = Math.PI / 12
+  switch (event.key) {
+    case 'ArrowLeft':
+      orbit.setAzimuthalAngle(orbit.getAzimuthalAngle() + step)
+      break
+    case 'ArrowRight':
+      orbit.setAzimuthalAngle(orbit.getAzimuthalAngle() - step)
+      break
+    case 'ArrowUp':
+      orbit.setPolarAngle(Math.max(0.1, orbit.getPolarAngle() - step))
+      break
+    case 'ArrowDown':
+      orbit.setPolarAngle(Math.min(Math.PI - 0.1, orbit.getPolarAngle() + step))
+      break
+    default:
+      return
+  }
+  event.preventDefault()
+}
+
+function onModelError() {
+  emit('error')
+}
 
 const modelSpotlight = new SpotLight('#fff5e6', 180000)
 modelSpotlight.position.set(-180, 360, 400)
@@ -33,14 +78,23 @@ onBeforeUnmount(() => keyLight.dispose())
     :dpr="[1, 2]"
     :clear-alpha="0"
     :style="{ opacity: isSceneReady ? 1 : 0, pointerEvents: isSceneReady ? 'auto' : 'none' }"
+    :tabindex="keyboardControls && isSceneReady ? 0 : undefined"
+    @keydown="rotateWithKeyboard"
+    @webglcontextlost="onModelError"
   >
     <TresPerspectiveCamera :position="[0, 300, 500]" />
     <OrbitControls
+      ref="controls"
+      :enable-pan="!keyboardControls"
       :enable-zoom="false"
       make-default
     />
 
-    <ModelRoot @ready="isSceneReady = $event" />
+    <ModelRoot
+      :auto-rotate="autoRotate"
+      @ready="onModelReady"
+      @error="onModelError"
+    />
 
     <primitive :object="modelSpotlight.target" />
     <primitive :object="modelSpotlight" />

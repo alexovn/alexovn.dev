@@ -1,9 +1,5 @@
 <template>
-  <div>
-    <NuxtRouteAnnouncer />
-
-    <AppLayout>
-      <NuxtPage />
-    </AppLayout>
-  </div>
+  <NuxtLayout name="plug">
+    <NuxtPage />
+  </NuxtLayout>
 </template>

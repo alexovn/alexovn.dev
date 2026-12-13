@@ -13,7 +13,10 @@
     "lint:inspector": "npx @eslint/config-inspector@latest"
   },
   "dependencies": {
+    "@alexovn/vgui": "link:../vgui/packages/vgui",
+    "@alexovn/vgui-vue": "link:../vgui/packages/vue",
     "@nuxt/eslint": "1.17.0",
+    "@nuxt/icon": "2.6.5",
     "@tailwindcss/vite": "^4.3.5",
     "@tresjs/cientos": "^5.9.3",
     "@tresjs/nuxt": "5.7.3",
@@ -25,6 +28,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^9.5.1",
+    "@iconify-json/pixel": "^1.2.2",
     "@types/three": "^0.186.0",
     "eslint": "^10.12.0",
     "typescript": "^6.0.3",

@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import type { Mesh, MeshStandardMaterial } from 'three'
-import { Bounds, useGLTF } from '@tresjs/cientos'
+import { Bounds } from '@tresjs/cientos'
 import { DoubleSide, Group } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
-const emit = defineEmits<{ ready: [ready: boolean] }>()
+const { autoRotate = true } = defineProps<{ autoRotate?: boolean }>()
+const emit = defineEmits<{ ready: [ready: boolean], error: [] }>()
 
 useModelEnvironment()
 
-const { state } = useGLTF('/models/cactus.glb')
+const { state } = useLoader(GLTFLoader, '/models/cactus.glb', {
+  asyncOptions: { onError: () => emit('error') },
+})
 const bounds = shallowRef<InstanceType<typeof Bounds>>()
 const model = shallowRef<Group>()
 
@@ -22,7 +26,7 @@ onRender(() => {
 })
 
 onBeforeRender(({ delta }) => {
-  if (model.value) {
+  if (autoRotate && model.value) {
     model.value.rotation.y += delta * 0.12
   }
 })

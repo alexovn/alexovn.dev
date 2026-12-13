@@ -1,8 +1,25 @@
-@import "tailwindcss";
+@layer theme, base, vgui, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import '@alexovn/vgui';
+@import 'tailwindcss/utilities.css' layer(utilities) source('../../');
+
+@theme inline {
+  --color-vgui-bg: var(--vgui-bg);
+  --color-vgui-input: var(--vgui-input);
+  --color-vgui-text: var(--vgui-text);
+  --color-vgui-muted: var(--vgui-muted);
+  --color-vgui-light: var(--vgui-light);
+  --color-vgui-accent: var(--vgui-accent);
+}
 
 @layer base {
-  html,
+  html {
+    background-color: var(--vgui-input);
+  }
+
   body {
-    @apply min-h-full;
+    min-height: 100%;
+    font-family: WineTahomaBit, Tahoma, Arial, sans-serif;
   }
 }
