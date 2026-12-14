@@ -2,3 +2,6 @@ allowBuilds:
   esbuild: true
   unrs-resolver: true
   vue-demi: true
+minimumReleaseAgeExclude:
+  - '@alexovn/vgui-vue@2.0.0'
+  - '@alexovn/vgui@2.0.0'
