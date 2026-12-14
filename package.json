@@ -13,14 +13,14 @@
     "lint:inspector": "npx @eslint/config-inspector@latest"
   },
   "dependencies": {
-    "@alexovn/vgui": "link:../vgui/packages/vgui",
-    "@alexovn/vgui-vue": "link:../vgui/packages/vue",
+    "@alexovn/vgui": "^2.0.0",
+    "@alexovn/vgui-vue": "^2.0.0",
     "@nuxt/eslint": "1.17.0",
     "@nuxt/icon": "2.6.5",
     "@tailwindcss/vite": "^4.3.5",
     "@tresjs/cientos": "^5.9.3",
     "@tresjs/nuxt": "5.7.3",
-    "nuxt": "^4.7.0",
+    "nuxt": "^4.7.1",
     "tailwindcss": "^4.3.3",
     "three": "^0.186.1",
     "vue": "^3.5.43",
